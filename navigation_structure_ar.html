@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>التنقل - طلب منح امتياز الاستزراع المائي</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .step-connector { flex: 1; height: 2px; background-color: #e5e7eb; margin: 0 0.5rem; margin-top: 1rem; }
+    .step-connector.active { background-color: #2563eb; }
+    .step-connector.completed { background-color: #10b981; }
+    .step-icon {
+      width: 2.5rem; height: 2.5rem; border-radius: 9999px; display: flex;
+      align-items: center; justify-content: center; font-weight: 700;
+      border: 2px solid #e5e7eb; background-color: white;
+    }
+    .step-icon.active { border-color: #2563eb; color: #2563eb; }
+    .step-icon.completed { background-color: #10b981; border-color: #10b981; color: white; }
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+    .form-label.required:after { content: ' *'; color: #ef4444; }
+    .person-section { display: none; }
+    .person-section.active { display: block; }
+    /* RTL specific styles */
+    .rtl-flex { display: flex; flex-direction: row-reverse; }
+    .rtl-space-x-4 > * + * { margin-right: 1rem; margin-left: 0; }
+    .rtl-ml-2 { margin-right: 0.5rem; margin-left: 0; }
+    .rtl-mr-2 { margin-left: 0.5rem; margin-right: 0; }
+    .rtl-pl-12 { padding-right: 3rem; padding-left: 0.75rem; }
+    .rtl-left-0 { right: 0; left: auto; }
+    .rtl-pl-3 { padding-right: 0.75rem; padding-left: 0; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="text-center mb-8">
+      <h1 class="text-2xl font-bold text-gray-800 mb-2">طلب منح امتياز الاستزراع المائي</h1>
+      <p class="text-gray-600">وزارة الفلاحة والتنمية الريفية والصيد البحري</p>
+    </header>
+
+    <!-- Progress Steps -->
+    <div class="flex items-center justify-between mb-8 overflow-x-auto pb-2">
+      <div class="flex flex-col items-center flex-shrink-0">
+        <div class="step-icon active">1</div>
+        <span class="mt-2 text-sm font-medium text-center">صاحب المشروع</span>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="flex flex-col items-center flex-shrink-0">
+        <div class="step-icon">2</div>
+        <span class="mt-2 text-sm font-medium text-center">تحديد المشروع</span>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="flex flex-col items-center flex-shrink-0">
+        <div class="step-icon">3</div>
+        <span class="mt-2 text-sm font-medium text-center">تفاصيل المشروع</span>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="flex flex-col items-center flex-shrink-0">
+        <div class="step-icon">4</div>
+        <span class="mt-2 text-sm font-medium text-center">المواصفات التقنية</span>
+      </div>
+      <div class="step-connector"></div>
+
+      <div class="flex flex-col items-center flex-shrink-0">
+        <div class="step-icon">5</div>
+        <span class="mt-2 text-sm font-medium text-center">الوثائق</span>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <!-- Step 1 -->
+      <div class="form-section active">
+        <h2 class="text-xl font-semibold mb-6">1. صاحب المشروع</h2>
+        
+        <div class="mb-6">
+          <div class="rtl-flex rtl-space-x-4">
+            <label class="inline-flex items-center">
+              <input type="radio" name="porteurType" value="physique" class="h-4 w-4 text-blue-600" onchange="togglePersonType('physique')">
+              <span class="rtl-ml-2">شخص طبيعي</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="radio" name="porteurType" value="morale" class="h-4 w-4 text-blue-600" onchange="togglePersonType('morale')">
+              <span class="rtl-ml-2">شخص معنوي</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Personne Physique -->
+        <div id="personnePhysique" class="person-section space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="form-group">
+              <label for="civilite" class="form-label required block text-sm font-medium text-gray-700 mb-1">اللقب</label>
+              <select id="civilite" class="w-full px-3 py-2 border rounded-md" required>
+                <option value="">اختر</option>
+                <option value="M.">السيد</option>
+                <option value="Mme">السيدة</option>
+                <option value="Mlle">الآنسة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nom" class="form-label required block text-sm font-medium text-gray-700 mb-1">اللقب العائلي</label>
+              <input type="text" id="nom" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="prenom" class="form-label required block text-sm font-medium text-gray-700 mb-1">الاسم الشخصي</label>
+              <input type="text" id="prenom" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="dateNaissance" class="form-label required block text-sm font-medium text-gray-700 mb-1">تاريخ الميلاد</label>
+              <input type="date" id="dateNaissance" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="lieuNaissance" class="form-label required block text-sm font-medium text-gray-700 mb-1">مكان الميلاد</label>
+              <input type="text" id="lieuNaissance" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adresse" class="form-label required block text-sm font-medium text-gray-700 mb-1">العنوان</label>
+            <input type="text" id="adresse" class="w-full px-3 py-2 border rounded-md" required>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="form-group">
+              <label for="codePostal" class="form-label required block text-sm font-medium text-gray-700 mb-1">الرمز البريدي</label>
+              <input type="text" id="codePostal" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="ville" class="form-label required block text-sm font-medium text-gray-700 mb-1">المدينة</label>
+              <input type="text" id="ville" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="pays" class="form-label required block text-sm font-medium text-gray-700 mb-1">البلد</label>
+              <input type="text" id="pays" value="الجزائر" class="w-full px-3 py-2 border rounded-md bg-gray-100" readonly>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="telephone" class="form-label required block text-sm font-medium text-gray-700 mb-1">الهاتف</label>
+              <input type="tel" id="telephone" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="email" class="form-label required block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني</label>
+              <input type="email" id="email" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="numIdentite" class="form-label required block text-sm font-medium text-gray-700 mb-1">رقم بطاقة الهوية</label>
+            <input type="text" id="numIdentite" class="w-full px-3 py-2 border rounded-md" required>
+          </div>
+        </div>
+
+        <!-- Personne Morale -->
+        <div id="personneMorale" class="person-section space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="raisonSociale" class="form-label required block text-sm font-medium text-gray-700 mb-1">التسمية الاجتماعية</label>
+              <input type="text" id="raisonSociale" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="formeJuridique" class="form-label required block text-sm font-medium text-gray-700 mb-1">الشكل القانوني</label>
+              <select id="formeJuridique" class="w-full px-3 py-2 border rounded-md" required>
+                <option value="">اختر</option>
+                <option value="SARL">ش.ذ.م.م (شركة ذات مسؤولية محدودة)</option>
+                <option value="EURL">م.و.ذ.م.م (مؤسسة وحيدة ذات مسؤولية محدودة)</option>
+                <option value="SA">ش.م (شركة مساهمة)</option>
+                <option value="SNC">ش.ت.ض (شركة التضامن)</option>
+                <option value="SCS">ش.ت.ب (شركة التوصية البسيطة)</option>
+                <option value="SCA">ش.ت.أ (شركة التوصية بالأسهم)</option>
+                <option value="GIE">ت.م.ا (تجمع المصالح الاقتصادية)</option>
+                <option value="Coopérative">تعاونية</option>
+                <option value="Autre">أخرى</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="registreCommerce" class="form-label required block text-sm font-medium text-gray-700 mb-1">رقم السجل التجاري</label>
+              <input type="text" id="registreCommerce" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="nif" class="form-label required block text-sm font-medium text-gray-700 mb-1">رقم التعريف الجبائي</label>
+              <input type="text" id="nif" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="adresseSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">عنوان المقر الاجتماعي</label>
+            <input type="text" id="adresseSiege" class="w-full px-3 py-2 border rounded-md" required>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="form-group">
+              <label for="codePostalSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">الرمز البريدي</label>
+              <input type="text" id="codePostalSiege" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="villeSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">المدينة</label>
+              <input type="text" id="villeSiege" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="paysSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">البلد</label>
+              <input type="text" id="paysSiege" value="الجزائر" class="w-full px-3 py-2 border rounded-md bg-gray-100" readonly>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="telephoneSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">الهاتف</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 rtl-left-0 flex items-center rtl-pl-3 pointer-events-none">
+                  <span class="text-gray-500">+213</span>
+                </div>
+                <input type="tel" id="telephoneSiege" class="rtl-pl-12 w-full px-3 py-2 border rounded-md" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="emailSiege" class="form-label required block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني</label>
+              <input type="email" id="emailSiege" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-200 my-6"></div>
+
+          <h3 class="text-lg font-medium text-gray-800 mb-4">الممثل القانوني</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="form-group">
+              <label for="civiliteRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">اللقب</label>
+              <select id="civiliteRepresentant" class="w-full px-3 py-2 border rounded-md" required>
+                <option value="">اختر</option>
+                <option value="M.">السيد</option>
+                <option value="Mme">السيدة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nomRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">اللقب العائلي</label>
+              <input type="text" id="nomRepresentant" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="prenomRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">الاسم الشخصي</label>
+              <input type="text" id="prenomRepresentant" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="fonctionRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">الوظيفة</label>
+              <input type="text" id="fonctionRepresentant" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+            <div class="form-group">
+              <label for="emailRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني للممثل</label>
+              <input type="email" id="emailRepresentant" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label for="telephoneRepresentant" class="form-label required block text-sm font-medium text-gray-700 mb-1">هاتف الممثل</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 rtl-left-0 flex items-center rtl-pl-3 pointer-events-none">
+                  <span class="text-gray-500">+213</span>
+                </div>
+                <input type="tel" id="telephoneRepresentant" class="rtl-pl-12 w-full px-3 py-2 border rounded-md" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="capitalSocial" class="form-label required block text-sm font-medium text-gray-700 mb-1">رأس المال الاجتماعي (بالدينار الجزائري)</label>
+              <input type="number" id="capitalSocial" min="0" step="1000" class="w-full px-3 py-2 border rounded-md" required>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="form-section">
+        <h2 class="text-xl font-semibold mb-6">2. تحديد المشروع</h2>
+        <div class="space-y-6">
+          <!-- Informations de base -->
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-blue-800 mb-3">المعلومات الأساسية</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="form-group">
+                <label for="denominationProjet" class="form-label required block text-sm font-medium text-gray-700 mb-1">تسمية المشروع</label>
+                <input type="text" id="denominationProjet" class="w-full px-3 py-2 border rounded-md" required>
+              </div>
+              <div class="form-group">
+                <label for="dateDemande" class="form-label required block text-sm font-medium text-gray-700 mb-1">تاريخ الطلب</label>
+                <input type="date" id="dateDemande" class="w-full px-3 py-2 border rounded-md" required>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Localisation du projet -->
+          <div class="bg-green-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-green-800 mb-3">موقع المشروع</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="form-group">
+                <label for="wilayaProjet" class="form-label required block text-sm font-medium text-gray-700 mb-1">الولاية</label>
+                <select id="wilayaProjet" class="w-full px-3 py-2 border rounded-md" required>
+                  <option value="">اختر ولاية</option>
+                  <option value="alger">الجزائر</option>
+                  <option value="oran">وهران</option>
+                  <option value="constantine">قسنطينة</option>
+                  <option value="annaba">عنابة</option>
+                  <option value="bejaia">بجاية</option>
+                  <option value="tlemcen">تلمسان</option>
+                  <option value="setif">سطيف</option>
+                  <option value="blida">البليدة</option>
+                  <option value="tizi_ouzou">تيزي وزو</option>
+                  <option value="batna">باتنة</option>
+                  <option value="autre">أخرى</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="daira" class="form-label required block text-sm font-medium text-gray-700 mb-1">الدائرة</label>
+                <input type="text" id="daira" class="w-full px-3 py-2 border rounded-md" required>
+              </div>
+              <div class="form-group">
+                <label for="communeProjet" class="form-label required block text-sm font-medium text-gray-700 mb-1">البلدية</label>
+                <input type="text" id="communeProjet" class="w-full px-3 py-2 border rounded-md" required>
+              </div>
+              <div class="form-group">
+                <label for="zaaLieu" class="form-label block text-sm font-medium text-gray-700 mb-1">المنطقة/المكان</label>
+                <input type="text" id="zaaLieu" class="w-full px-3 py-2 border rounded-md">
+              </div>
+            </div>
+            
+            <!-- Superficie demandée -->
+            <div class="mt-4">
+              <label class="form-label block text-sm font-medium text-gray-700 mb-2">المساحة المطلوبة</label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-center">
+                  <span class="whitespace-nowrap rtl-mr-2">على البر:</span>
+                  <input type="number" id="superficieTerre" class="w-full px-3 py-2 border rounded-md" placeholder="م²">
+                </div>
+                <div class="flex items-center">
+                  <span class="whitespace-nowrap rtl-mr-2">في البحر/المسطح المائي:</span>
+                  <input type="number" id="superficieMer" class="w-full px-3 py-2 border rounded-md" placeholder="هكتار">
+                </div>
+              </div>
+            </div>
+            
+            <!-- Coordonnées géographiques -->
+            <div class="mt-4">
+              <label class="form-label block text-sm font-medium text-gray-700 mb-2">الإحداثيات الجغرافية</label>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                  <label class="text-xs text-gray-600">النقطة أ</label>
+                  <input type="text" id="coordA" class="w-full px-3 py-2 border rounded-md" placeholder="خط العرض، خط الطول">
+                </div>
+                <div>
+                  <label class="text-xs text-gray-600">النقطة ب</label>
+                  <input type="text" id="coordB" class="w-full px-3 py-2 border rounded-md" placeholder="خط العرض، خط الطول">
+                </div>
+                <div>
+                  <label class="text-xs text-gray-600">النقطة ج</label>
+                  <input type="text" id="coordC" class="w-full px-3 py-2 border rounded-md" placeholder="خط العرض، خط الطول">
+                </div>
+                <div>
+                  <label class="text-xs text-gray-600">النقطة د</label>
+                  <input type="text" id="coordD" class="w-full px-3 py-2 border rounded-md" placeholder="خط العرض، خط الطول">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Milieu d'élevage -->
+          <div class="bg-indigo-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-indigo-800 mb-4">بيئة التربية</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="milieuElevage" value="eau_mer" class="form-checkbox">
+                <span class="rtl-ml-2">مياه البحر</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="milieuElevage" value="eau_douce" class="form-checkbox">
+                <span class="rtl-ml-2">المياه العذبة</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="milieuElevage" value="eau_saumatre" class="form-checkbox">
+                <span class="rtl-ml-2">المياه المالحة</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Type d'établissement -->
+          <div class="bg-purple-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-purple-800 mb-4">نوع مؤسسة الاستزراع المائي</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="pisciculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة تربية الأسماك</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="conchyliculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة تربية الرخويات</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="carcinoculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة تربية القشريات</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="echinoculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة تربية شوكيات الجلد</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="algoculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة زراعة الطحالب</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="prelevement" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة جمع اليرقات أو الصغار</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="crevetticulture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة تربية الجمبري</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="coralliculture" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة زراعة المرجان</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="typeEtablissement" value="aquariophilie" class="form-checkbox">
+                <span class="rtl-ml-2">مؤسسة أحواض الزينة</span>
+              </label>
+              <div class="md:col-span-2">
+                <div class="flex items-center">
+                  <label class="inline-flex items-center">
+                    <input type="checkbox" name="typeEtablissement" value="autre" class="form-checkbox">
+                    <span class="rtl-ml-2">أخرى (حدد):</span>
+                  </label>
+                  <input type="text" id="typeEtablissementAutre" class="rtl-ml-2 flex-1 px-3 py-2 border rounded-md" placeholder="حدد نوع المؤسسة">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intérêt de l'activité aquacole -->
+          <div class="bg-yellow-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-yellow-800 mb-3">أهمية النشاط المائي</h3>
+            <div class="space-y-2">
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="interetActivite" value="economique" class="form-checkbox">
+                <span class="rtl-ml-2">اقتصادي</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="interetActivite" value="recherche" class="form-checkbox">
+                <span class="rtl-ml-2">البحث العلمي والتطوير</span>
+              </label>
+              <div class="flex items-center">
+                <label class="inline-flex items-center">
+                  <input type="checkbox" name="interetActivite" value="autre" class="form-checkbox">
+                  <span class="rtl-ml-2">أخرى (حدد):</span>
+                </label>
+                <input type="text" id="interetAutreTexte" class="rtl-ml-2 flex-1 px-3 py-2 border rounded-md">
+              </div>
+            </div>
+          </div>
+
+          <!-- Financement du projet -->
+          <div class="bg-orange-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-orange-800 mb-3">تمويل المشروع</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="form-group">
+                <label for="montantGlobal" class="form-label required block text-sm font-medium text-gray-700 mb-1">المبلغ الإجمالي للمشروع (د.ج)</label>
+                <input type="number" id="montantGlobal" class="w-full px-3 py-2 border rounded-md" required>
+              </div>
+              <div class="form-group">
+                <label for="nombreEmploi" class="form-label block text-sm font-medium text-gray-700 mb-1">عدد الوظائف</label>
+                <input type="number" id="nombreEmploi" class="w-full px-3 py-2 border rounded-md">
+              </div>
+              <div class="form-group">
+                <label for="dureeRealisation" class="form-label block text-sm font-medium text-gray-700 mb-1">مدة الإنجاز (بالأشهر)</label>
+                <input type="number" id="dureeRealisation" class="w-full px-3 py-2 border rounded-md">
+              </div>
+              <div class="form-group">
+                <label for="capaciteProduction" class="form-label block text-sm font-medium text-gray-700 mb-1">قدرة الإنتاج (طن/دورة)</label>
+                <input type="number" id="capaciteProduction" class="w-full px-3 py-2 border rounded-md">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="form-section">
+        <h2 class="text-xl font-semibold mb-6">3. تفاصيل المشروع</h2>
+        <div class="space-y-6">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-blue-800 mb-4">أنواع التربية</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="especesPisciculture" value="daurade" class="form-checkbox">
+                <span class="rtl-ml-2">الدوراد الملكي</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="especesPisciculture" value="loup" class="form-checkbox">
+                <span class="rtl-ml-2">قاروص البحر</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="especesPisciculture" value="tilapia" class="form-checkbox">
+                <span class="rtl-ml-2">التيلابيا</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="form-section">
+        <h2 class="text-xl font-semibold mb-6">4. المواصفات التقنية</h2>
+        <div class="space-y-6">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-blue-800 mb-4">نظام الإنتاج</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="form-group">
+                <label for="systemeProduction" class="form-label block text-sm font-medium text-gray-700 mb-1">نوع النظام</label>
+                <select id="systemeProduction" class="w-full px-3 py-2 border rounded-md">
+                  <option value="">اختر نظاماً</option>
+                  <option value="intensif">مكثف</option>
+                  <option value="semi_intensif">شبه مكثف</option>
+                  <option value="extensif">واسع</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="form-section">
+        <h2 class="text-xl font-semibold mb-6">5. الوثائق المطلوب تحميلها</h2>
+        <div class="space-y-6">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-blue-800 mb-4">1. الملف الإداري</h3>
+            <div class="space-y-4">
+              <div class="form-group">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                  نسخة مطابقة للأصل من بطاقة الهوية الوطنية <span class="text-red-500">*</span>
+                </label>
+                <input type="file" name="carteIdentite" accept=".pdf,.jpg,.jpeg,.png" class="w-full px-3 py-2 border rounded-md">
+                <p class="text-xs text-gray-500 mt-1">الصيغ المقبولة: PDF، JPG، PNG (حد أقصى 5 ميجابايت)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-yellow-50 p-4 rounded-lg">
+            <h3 class="text-lg font-medium text-yellow-800 mb-4">تصريح شرفي</h3>
+            <div class="space-y-4">
+              <div class="bg-white p-4 rounded border">
+                <p class="text-sm text-gray-700 mb-4">
+                  أنا الموقع أدناه، أصرح بشرفي أن المعلومات المقدمة في هذا النموذج 
+                  صحيحة وكاملة في تاريخ هذا التصريح.
+                </p>
+                <label class="inline-flex items-center">
+                  <input type="checkbox" name="declaration" required class="form-checkbox">
+                  <span class="rtl-ml-2 text-sm">
+                    أوافق على شروط هذا التصريح <span class="text-red-500">*</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="mt-8 pt-6 border-t border-gray-200">
+        <div class="flex justify-between">
+          <button id="nextBtn" type="button" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+            <i class="fas fa-arrow-left rtl-mr-2"></i> التالي
+          </button>
+          <button id="prevBtn" type="button" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50" disabled>
+            السابق <i class="fas fa-arrow-right rtl-ml-2"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Person type toggle functionality
+    function togglePersonType(type) {
+      const physiqueSection = document.getElementById('personnePhysique');
+      const moraleSection = document.getElementById('personneMorale');
+      
+      // Hide both sections first
+      physiqueSection.classList.remove('active');
+      moraleSection.classList.remove('active');
+      
+      // Show the selected section
+      if (type === 'physique') {
+        physiqueSection.classList.add('active');
+      } else if (type === 'morale') {
+        moraleSection.classList.add('active');
+      }
+    }
+
+    // Wizard Navigation Script
+    const steps = Array.from(document.querySelectorAll('.form-section'));
+    const stepIcons = Array.from(document.querySelectorAll('.step-icon'));
+    const stepConnectors = Array.from(document.querySelectorAll('.step-connector'));
+
+    let currentStep = 0;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const showStep = (index) => {
+      // Update form sections
+      steps.forEach((section, i) => {
+        section.classList.toggle('active', i === index);
+      });
+
+      // Update step icons
+      stepIcons.forEach((icon, i) => {
+        icon.classList.remove('active', 'completed');
+        icon.textContent = i + 1; // Reset to number
+        
+        if (i < index) {
+          icon.classList.add('completed');
+          icon.textContent = '✓';
+        } else if (i === index) {
+          icon.classList.add('active');
+        }
+      });
+
+      // Update step connectors
+      stepConnectors.forEach((conn, i) => {
+        conn.classList.remove('active', 'completed');
+        if (i < index) {
+          conn.classList.add('completed');
+        }
+      });
+
+      // Update buttons
+      prevBtn.disabled = index === 0;
+      prevBtn.style.opacity = index === 0 ? '0.5' : '1';
+      
+      nextBtn.innerHTML = index === steps.length - 1
+        ? '<i class="fas fa-check rtl-mr-2"></i> إنهاء'
+        : '<i class="fas fa-arrow-left rtl-mr-2"></i> التالي';
+    };
+
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep--;
+        showStep(currentStep);
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep(currentStep);
+      } else {
+        alert('تم إنهاء النموذج!');
+        // Handle final submission here
+      }
+    });
+
+    // Initialize the form
+    showStep(currentStep);
+  </script>
+</body>
+</html>
