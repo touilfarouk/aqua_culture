@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demande d'Octroi de Concession Aquacole | Système Aquaculture Algérie</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 0 2rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 0.75rem;
+        }
+
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .step-title {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .step.active .step-title {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .step-connector {
+            height: 2px;
+            background-color: #e5e7eb;
+            flex: 1;
+            margin: 0 1rem;
+        }
+
+        .step.completed + .step .step-connector {
+            background-color: var(--success-color);
+        }
+
+        .form-step {
+            display: none;
+            padding: 2rem;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .form-section {
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .form-section h6 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-section h6 i {
+            margin-right: 0.5rem;
+        }
+
+        .concession-info {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .concession-info h5 {
+            color: var(--success-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .info-value {
+            color: #6b7280;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6b4c93 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .file-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            background: #f9fafb;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: #f0f9ff;
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .uploaded-files {
+            margin-top: 1rem;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 2rem;
+            background: #f8fafc;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .required-field {
+            color: var(--danger-color);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .alert {
+            border-radius: 0.5rem;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .step-indicator {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .step {
+                margin-bottom: 1rem;
+                max-width: none;
+            }
+            
+            .step-connector {
+                display: none;
+            }
+            
+            .form-step {
+                padding: 1rem;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="map-concessions.html">
+                <i class="fas fa-fish me-2"></i>
+                Système Aquaculture Algérie
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="map-concessions.html">
+                    <i class="fas fa-arrow-left me-1"></i>Retour à la carte
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alert-container" class="container mt-3"></div>
+
+    <!-- Main Content -->
+    <div class="container my-4">
+        <div class="form-container">
+            <!-- Header -->
+            <div class="form-header">
+                <h1 class="h3 mb-2">Demande d'Octroi de Concession Aquacole</h1>
+                <p class="mb-0 opacity-75">Remplissez ce formulaire pour soumettre votre demande de concession</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step-indicator-1">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Zone & Demandeur</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-indicator-2">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Projet Aquacole</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-indicator-3">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Documents</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step" id="step-indicator-4">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Confirmation</div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form id="application-form" enctype="multipart/form-data">
+                <!-- Étape 1: Zone et Demandeur -->
+                <div class="form-step active" id="step-1">
+                    <!-- Informations sur la concession -->
+                    <div class="concession-info" id="concession-info">
+                        <!-- Les informations de la concession seront chargées ici -->
+                    </div>
+
+                    <!-- Type de demandeur -->
+                    <div class="form-section">
+                        <h6><i class="fas fa-user"></i>Type de demandeur</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type_demandeur" 
+                                           id="physique" value="physique" required onchange="togglePersonType()">
+                                    <label class="form-check-label" for="physique">
+                                        <strong>Personne physique</strong>
+                                        <div class="small text-muted">Entrepreneur individuel</div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type_demandeur" 
+                                           id="morale" value="morale" required onchange="togglePersonType()">
+                                    <label class="form-check-label" for="morale">
+                                        <strong>Personne morale</strong>
+                                        <div class="small text-muted">Entreprise, coopérative, etc.</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personne physique -->
+                    <div id="personne-physique-fields" class="person-fields" style="display: none;">
+                        <div class="form-section">
+                            <h6><i class="fas fa-id-card"></i>Informations personnelles</h6>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">Civilité <span class="required-field">*</span></label>
+                                    <select class="form-select" name="civilite">
+                                        <option value="">Choisir</option>
+                                        <option value="M.">M.</option>
+                                        <option value="Mme">Mme</option>
+                                        <option value="Mlle">Mlle</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">Nom <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="nom">
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">Prénom <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="prenom">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Date de naissance <span class="required-field">*</span></label>
+                                    <input type="date" class="form-control" name="date_naissance">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Lieu de naissance <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="lieu_naissance">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Adresse <span class="required-field">*</span></label>
+                                <textarea class="form-control" name="adresse" rows="2"></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Ville <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="ville">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Téléphone <span class="required-field">*</span></label>
+                                    <input type="tel" class="form-control" name="telephone">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Email <span class="required-field">*</span></label>
+                                    <input type="email" class="form-control" name="email">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Numéro de pièce d'identité <span class="required-field">*</span></label>
+                                <input type="text" class="form-control" name="num_identite">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personne morale -->
+                    <div id="personne-morale-fields" class="person-fields" style="display: none;">
+                        <div class="form-section">
+                            <h6><i class="fas fa-building"></i>Informations de l'entreprise</h6>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <label class="form-label">Raison sociale <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="raison_sociale">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Forme juridique <span class="required-field">*</span></label>
+                                    <select class="form-select" name="forme_juridique">
+                                        <option value="">Choisir</option>
+                                        <option value="SARL">SARL</option>
+                                        <option value="EURL">EURL</option>
+                                        <option value="SA">SA</option>
+                                        <option value="SNC">SNC</option>
+                                        <option value="Coopérative">Coopérative</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Registre de commerce <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="registre_commerce">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">NIF <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="nif">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Adresse du siège <span class="required-field">*</span></label>
+                                <textarea class="form-control" name="adresse_siege" rows="2"></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Ville <span class="required-field">*</span></label>
+                                    <input type="text" class="form-control" name="ville_siege">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Téléphone <span class="required-field">*</span></label>
+                                    <input type="tel" class="form-control" name="telephone_siege">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Email <span class="required-field">*</span></label>
+                                    <input type="email" class="form-control" name="email_siege">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 2: Projet Aquacole -->
+                <div class="form-step" id="step-2">
+                    <div class="form-section">
+                        <h6><i class="fas fa-fish"></i>Description du projet</h6>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Dénomination du projet <span class="required-field">*</span></label>
+                            <input type="text" class="form-control" name="denomination_projet" 
+                                   placeholder="Ex: Ferme aquacole de production de dorades">
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Type d'aquaculture <span class="required-field">*</span></label>
+                                <select class="form-select" name="type_aquaculture">
+                                    <option value="">Sélectionner le type</option>
+                                    <option value="pisciculture_marine">Pisciculture marine</option>
+                                    <option value="pisciculture_continentale">Pisciculture continentale</option>
+                                    <option value="conchyliculture">Conchyliculture</option>
+                                    <option value="carcinoculture">Carcinoculture</option>
+                                    <option value="algoculture">Algoculture</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Capacité de production prévue</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="capacite_production" step="0.1">
+                                    <select class="form-select" name="unite_production" style="max-width: 120px;">
+                                        <option value="tonnes">Tonnes</option>
+                                        <option value="kg">Kg</option>
+                                        <option value="pieces">Pièces</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description technique du projet</label>
+                            <textarea class="form-control" name="description_technique" rows="4" 
+                                      placeholder="Décrivez les techniques d'élevage, les espèces, les équipements..."></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Investissement prévu (DA)</label>
+                                <input type="number" class="form-control" name="investissement_prevu" step="1000">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Emplois créés</label>
+                                <input type="number" class="form-control" name="emplois_crees" min="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Durée souhaitée (années)</label>
+                                <input type="number" class="form-control" name="duree_concession" min="1" max="30" value="10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 3: Documents -->
+                <div class="form-step" id="step-3">
+                    <div class="form-section">
+                        <h6><i class="fas fa-file-upload"></i>Documents requis</h6>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Documents à joindre <span class="required-field">*</span></label>
+                            <div class="file-upload-area" id="file-upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h6>Glissez-déposez vos fichiers ici</h6>
+                                <p class="text-muted mb-3">ou cliquez pour sélectionner</p>
+                                <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display: none;">
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('file-input').click()">
+                                    Sélectionner les fichiers
+                                </button>
+                                <div class="small text-muted mt-2">
+                                    Formats acceptés: PDF, DOC, DOCX, JPG, PNG (max 5MB par fichier)
+                                </div>
+                            </div>
+                            <div id="uploaded-files" class="uploaded-files"></div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle me-2"></i>Documents requis :</h6>
+                            <ul class="mb-0">
+                                <li>Pièce d'identité ou registre de commerce</li>
+                                <li>Étude technique du projet aquacole</li>
+                                <li>Plan de financement détaillé</li>
+                                <li>Étude d'impact environnemental</li>
+                                <li>Justificatifs d'expérience (si applicable)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 4: Confirmation -->
+                <div class="form-step" id="step-4">
+                    <div class="form-section">
+                        <h6><i class="fas fa-check-circle"></i>Récapitulatif de votre demande</h6>
+                        <div id="summary-content">
+                            <!-- Le récapitulatif sera généré ici -->
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="accept-terms" required>
+                            <label class="form-check-label" for="accept-terms">
+                                J'accepte les <a href="#" target="_blank">conditions générales</a> et certifie que les informations fournies sont exactes <span class="required-field">*</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden fields -->
+                <input type="hidden" name="concession_id" id="concession-id">
+            </form>
+
+            <!-- Navigation Buttons -->
+            <div class="navigation-buttons">
+                <button type="button" class="btn btn-outline-secondary" id="prev-btn" onclick="previousStep()" style="display: none;">
+                    <i class="fas fa-arrow-left me-2"></i>Précédent
+                </button>
+                <div></div>
+                <button type="button" class="btn btn-primary" id="next-btn" onclick="nextStep()">
+                    Suivant <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <button type="button" class="btn btn-success" id="submit-btn" onclick="submitApplication()" style="display: none;">
+                    <i class="fas fa-paper-plane me-2"></i>Soumettre la demande
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/application-form.js"></script>
+</body>
+</html>
