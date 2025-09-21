@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"
+      x-data="{ dark: false }" 
+      x-init="dark = JSON.parse(localStorage.getItem('dark') || 'false')" 
+      x-effect="localStorage.setItem('dark', JSON.stringify(dark)); document.documentElement.classList.toggle('dark', dark)">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>خريطة المناطق المائية - النظام المائي</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A==" crossorigin="" />
+  <style>
+    /* Professional Sidebar Styles - RTL */
+    .sidebar-modern {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark .sidebar-modern {
+      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+    }
+
+    .sidebar-header {
+      padding: 2rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 1rem 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 0.875rem 1.5rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-right: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-right-color: #60a5fa;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border-right-color: #3b82f6;
+    }
+
+    .nav-item i {
+      width: 20px;
+      margin-left: 0.75rem;
+      text-align: center;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 1rem 1.5rem;
+    }
+
+    .nav-section-title {
+      padding: 0.5rem 1.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Main Content Styles - RTL */
+    .main-content {
+      margin-right: 280px;
+      min-height: 100vh;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+    }
+
+    .dark .main-content {
+      background: #0f172a;
+    }
+
+    .page-header {
+      background: white;
+      padding: 2rem;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 0;
+    }
+
+    .dark .page-header {
+      background: #1e293b;
+      border-bottom-color: #334155;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .dark .page-title {
+      color: #f1f5f9;
+    }
+
+    .page-subtitle {
+      color: #64748b;
+      font-size: 1.125rem;
+    }
+
+    .dark .page-subtitle {
+      color: #94a3b8;
+    }
+
+    /* Theme Toggle Button - RTL */
+    .theme-toggle {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+    }
+
+    .dark .theme-toggle {
+      background: #fbbf24;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+    }
+
+    .dark .theme-toggle:hover {
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
+    }
+
+    .sun-icon, .moon-icon {
+      position: absolute;
+      transition: all 0.3s ease;
+    }
+
+    .sun-icon {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+
+    .moon-icon {
+      opacity: 0;
+      transform: rotate(180deg);
+    }
+
+    .dark .sun-icon {
+      opacity: 0;
+      transform: rotate(180deg);
+    }
+
+    .dark .moon-icon {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+
+    /* Map Container Styles */
+    .map-container {
+      height: calc(100vh - 140px);
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      margin: 2rem;
+      position: relative;
+    }
+
+    .dark .map-container {
+      background: #1e293b;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    /* Map Controls - RTL */
+    .map-controls {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .control-button {
+      background: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #374151;
+    }
+
+    .control-button:hover {
+      background: #f3f4f6;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .dark .control-button {
+      background: #374151;
+      color: #f9fafb;
+    }
+
+    .dark .control-button:hover {
+      background: #4b5563;
+    }
+
+    /* Map Legend - RTL */
+    .map-legend {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      background: white;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      min-width: 200px;
+    }
+
+    .dark .map-legend {
+      background: #374151;
+      color: #f9fafb;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      margin-left: 0.5rem;
+    }
+
+    /* Responsive Design - RTL */
+    @media (max-width: 1024px) {
+      .sidebar-modern {
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-modern.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-right: 0;
+      }
+
+      .map-container {
+        margin: 1rem;
+        height: calc(100vh - 160px);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+  <!-- Professional Sidebar - RTL -->
+  <aside class="sidebar-modern">
+    <div class="sidebar-header">
+      <h1 class="sidebar-title">النظام المائي</h1>
+      <p class="sidebar-subtitle">خريطة المناطق</p>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="navigation_structure_ar.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        لوحة التحكم
+      </a>
+      <a href="navigation_structure_ar.html" class="nav-item">
+        <i class="fas fa-file-alt"></i>
+        طلب جديد
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-list"></i>
+        طلباتي
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-fish"></i>
+        أنواع الاستزراع المائي
+      </a>
+      <a href="map_ar.html" class="nav-item active">
+        <i class="fas fa-map-marker-alt"></i>
+        المناطق المتاحة
+      </a>
+      <div class="nav-divider"></div>
+      <div class="nav-section-title">اللغات</div>
+      <a href="map.html" class="nav-item">
+        <i class="fas fa-flag"></i>
+        Français
+      </a>
+      <a href="map_ar.html" class="nav-item active">
+        <i class="fas fa-flag"></i>
+        العربية
+      </a>
+      <div class="nav-divider"></div>
+      <a href="#" class="nav-item">
+        <i class="fas fa-info-circle"></i>
+        المساعدة والدعم
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-sign-out-alt"></i>
+        تسجيل الخروج
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" @click="dark = !dark" title="تغيير المظهر">
+    <i class="fas fa-sun sun-icon"></i>
+    <i class="fas fa-moon moon-icon"></i>
+  </button>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1 class="page-title">
+        <i class="fas fa-map text-blue-600 ml-3"></i>
+        خريطة المناطق المائية المتاحة
+      </h1>
+      <p class="page-subtitle">استكشف المناطق المتاحة للاستزراع المائي في الجزائر</p>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-container">
+      <!-- Map Controls -->
+      <!-- <div class="map-controls flex gap-2">
+        <button class="control-button" onclick="toggleLayer('marine')" title="Zones Marines">
+          <i class="fas fa-water text-blue-500 hover:text-blue-700"></i>
+        </button>
+        <button class="control-button" onclick="toggleLayer('freshwater')" title="Zones d'Eau Douce">
+          <i class="fas fa-tint text-cyan-500 hover:text-cyan-700"></i>
+        </button>
+        <button class="control-button" onclick="toggleLayer('brackish')" title="Zones d'Eau Saumâtre">
+          <i class="fas fa-waves text-indigo-500 hover:text-indigo-700"></i>
+        </button>
+        <button class="control-button" onclick="resetView()" title="Vue Initiale">
+          <i class="fas fa-home text-green-500 hover:text-green-700"></i>
+        </button>
+      </div> -->
+      
+
+      <!-- Map -->
+      <div id="map"></div>
+
+      <!-- Map Legend -->
+      <!-- <div class="map-legend">
+        <h4 class="font-semibold mb-2">وصف الخريطة</h4>
+        <div class="legend-item">
+          <span class="text-sm">المناطق البحرية</span>
+          <div class="legend-color" style="background-color: #3b82f6;"></div>
+        </div>
+        <div class="legend-item">
+          <span class="text-sm">مناطق المياه العذبة</span>
+          <div class="legend-color" style="background-color: #10b981;"></div>
+        </div>
+        <div class="legend-item">
+          <span class="text-sm">مناطق المياه المالحة</span>
+          <div class="legend-color" style="background-color: #f59e0b;"></div>
+        </div>
+        <div class="legend-item">
+          <span class="text-sm">المناطق المشغولة</span>
+          <div class="legend-color" style="background-color: #ef4444;"></div>
+        </div>
+      </div> -->
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA==" crossorigin=""></script>
+  
+  <script>
+    // Initialize the map
+    let map = L.map('map').setView([28.0339, 1.6596], 6); // Center on Algeria
+
+    // Add tile layer
+    let tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Layer groups for different zone types
+    let marineLayer = L.layerGroup().addTo(map);
+    let freshwaterLayer = L.layerGroup().addTo(map);
+    let brackishLayer = L.layerGroup().addTo(map);
+
+    // Sample aquaculture zones data with Arabic names
+    const aquacultureZones = [
+      // Marine zones (coastal areas)
+      {
+        name: "المنطقة البحرية الجزائر",
+        type: "marine",
+        coords: [36.7538, 3.0588],
+        status: "available",
+        area: "150 هكتار",
+        description: "منطقة ساحلية مثالية لتربية الأسماك البحرية"
+      },
+      {
+        name: "المنطقة البحرية وهران",
+        type: "marine",
+        coords: [35.6969, -0.6331],
+        status: "available",
+        area: "200 هكتار",
+        description: "منطقة بحرية بظروف ممتازة للاستزراع المائي"
+      },
+      {
+        name: "المنطقة البحرية عنابة",
+        type: "marine",
+        coords: [36.9000, 7.7667],
+        status: "occupied",
+        area: "100 هكتار",
+        description: "منطقة مستغلة حالياً"
+      },
+      {
+        name: "المنطقة البحرية بجاية",
+        type: "marine",
+        coords: [36.7525, 5.0626],
+        status: "available",
+        area: "180 هكتار",
+        description: "منطقة ساحلية مع سهولة الوصول"
+      },
+      
+      // Freshwater zones (inland)
+      {
+        name: "سد بني هارون",
+        type: "freshwater",
+        coords: [36.2833, 6.2167],
+        status: "available",
+        area: "50 هكتار",
+        description: "منطقة مياه عذبة لتربية الأسماك القارية"
+      },
+      {
+        name: "بحيرة الطونقة",
+        type: "freshwater",
+        coords: [36.8667, 8.4667],
+        status: "available",
+        area: "75 هكتار",
+        description: "بحيرة طبيعية مناسبة للاستزراع المائي"
+      },
+      {
+        name: "سد كدية عسردون",
+        type: "freshwater",
+        coords: [36.4667, 4.0667],
+        status: "available",
+        area: "40 هكتار",
+        description: "خزان مائي لتربية الكارب"
+      },
+      
+      // Brackish water zones
+      {
+        name: "سبخة وهران",
+        type: "brackish",
+        coords: [35.6333, -0.7167],
+        status: "available",
+        area: "120 هكتار",
+        description: "منطقة مياه مالحة للأنواع المتكيفة"
+      },
+      {
+        name: "شط ملغيغ",
+        type: "brackish",
+        coords: [34.2500, 6.1667],
+        status: "available",
+        area: "200 هكتار",
+        description: "منطقة كبيرة من المياه المالحة"
+      }
+    ];
+
+    // Function to get marker color based on zone type and status
+    function getMarkerColor(type, status) {
+      if (status === 'occupied') return '#ef4444';
+      
+      switch(type) {
+        case 'marine': return '#3b82f6';
+        case 'freshwater': return '#10b981';
+        case 'brackish': return '#f59e0b';
+        default: return '#6b7280';
+      }
+    }
+
+    // Function to get zone type label in Arabic
+    function getZoneTypeLabel(type) {
+      switch(type) {
+        case 'marine': return 'منطقة بحرية';
+        case 'freshwater': return 'منطقة مياه عذبة';
+        case 'brackish': return 'منطقة مياه مالحة';
+        default: return 'منطقة غير معروفة';
+      }
+    }
+
+    // Add markers for each zone
+    aquacultureZones.forEach(zone => {
+      const color = getMarkerColor(zone.type, zone.status);
+      const typeLabel = getZoneTypeLabel(zone.type);
+      const statusLabel = zone.status === 'available' ? 'متاحة' : 'مشغولة';
+      
+      // Create custom marker
+      const marker = L.circleMarker(zone.coords, {
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.7,
+        radius: 8,
+        weight: 2
+      });
+
+      // Create popup content
+      const popupContent = `
+        <div class="p-2" dir="rtl">
+          <h4 class="font-bold text-lg mb-2">${zone.name}</h4>
+          <p class="text-sm mb-1"><strong>النوع:</strong> ${typeLabel}</p>
+          <p class="text-sm mb-1"><strong>الحالة:</strong> <span class="${zone.status === 'available' ? 'text-green-600' : 'text-red-600'}">${statusLabel}</span></p>
+          <p class="text-sm mb-1"><strong>المساحة:</strong> ${zone.area}</p>
+          <p class="text-sm mb-2">${zone.description}</p>
+          ${zone.status === 'available' ? '<button class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600" onclick="requestZone(\'' + zone.name + '\')">طلب هذه المنطقة</button>' : ''}
+        </div>
+      `;
+
+      marker.bindPopup(popupContent);
+
+      // Add to appropriate layer
+      switch(zone.type) {
+        case 'marine':
+        //  marineLayer.addLayer(marker);
+          break;
+        case 'freshwater':
+        //  freshwaterLayer.addLayer(marker);
+          break;
+        case 'brackish':
+        //  brackishLayer.addLayer(marker);
+          break;
+      }
+    });
+
+    // Layer control functions
+    function toggleLayer(layerType) {
+      switch(layerType) {
+        case 'marine':
+          if (map.hasLayer(marineLayer)) {
+            map.removeLayer(marineLayer);
+          } else {
+            map.addLayer(marineLayer);
+          }
+          break;
+        case 'freshwater':
+          if (map.hasLayer(freshwaterLayer)) {
+            map.removeLayer(freshwaterLayer);
+          } else {
+            map.addLayer(freshwaterLayer);
+          }
+          break;
+        case 'brackish':
+          if (map.hasLayer(brackishLayer)) {
+            map.removeLayer(brackishLayer);
+          } else {
+            map.addLayer(brackishLayer);
+          }
+          break;
+      }
+    }
+
+    // Reset map view
+    function resetView() {
+      map.setView([28.0339, 1.6596], 6);
+    }
+
+    // Request zone function
+    function requestZone(zoneName) {
+      alert(`إعادة توجيه إلى نموذج الطلب لـ: ${zoneName}`);
+      // In a real application, this would redirect to the application form
+      window.location.href = 'navigation_structure_ar.html';
+    }
+
+    // Algeria boundaries removed for cleaner map view
+
+    // Dark mode support for map tiles
+    function updateMapTheme() {
+      if (document.documentElement.classList.contains('dark')) {
+        // Dark theme tiles
+        map.removeLayer(tileLayer);
+        tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '© OpenStreetMap contributors, © CARTO'
+        }).addTo(map);
+      } else {
+        // Light theme tiles
+        map.removeLayer(tileLayer);
+        tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+      }
+    }
+
+    // Listen for theme changes
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.attributeName === 'class') {
+          updateMapTheme();
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  </script>
+</body>
+</html>
